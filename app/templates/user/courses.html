@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Courses — SmartReco{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+
+    <!-- Sidebar filters -->
+    <div class="col-lg-3 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">
+          <i class="bi bi-funnel me-1"></i>Filters
+        </div>
+        <div class="card-body">
+          <form method="GET" action="{{ url_for('main.courses') }}" id="filterForm">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">SEARCH</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="q" id="searchInput"
+                       value="{{ q }}" placeholder="Search courses..."
+                       data-track-search="true"/>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">CATEGORY</label>
+              <select class="form-select" name="category" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">LEVEL</label>
+              <select class="form-select" name="level" onchange="this.form.submit()">
+                <option value="">All Levels</option>
+                <option value="Beginner" {% if selected_level == 'Beginner' %}selected{% endif %}>Beginner</option>
+                <option value="Intermediate" {% if selected_level == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+                <option value="Advanced" {% if selected_level == 'Advanced' %}selected{% endif %}>Advanced</option>
+              </select>
+            </div>
+            {% if q or selected_category or selected_level %}
+            <a href="{{ url_for('main.courses') }}" class="btn btn-sm btn-outline-secondary w-100">Clear Filters</a>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Grid -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">
+          {% if q %}Results for "{{ q }}"{% elif selected_category %}{{ selected_category }}{% else %}All Courses{% endif %}
+          <span class="badge bg-secondary ms-2">{{ products|length }}</span>
+        </h4>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.recommendations') }}" class="btn btn-sm btn-warning">
+          <i class="bi bi-stars me-1"></i>AI Picks for You
+        </a>
+        {% endif %}
+      </div>
+
+      {% if not products %}
+      <div class="text-center py-5">
+        <i class="bi bi-search display-3 text-muted"></i>
+        <p class="text-muted mt-3">No courses found. Try different filters.</p>
+        <a href="{{ url_for('main.courses') }}" class="btn btn-primary">View All Courses</a>
+      </div>
+      {% else %}
+      <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-6 col-xl-4">
+          <div class="card h-100 course-card shadow-sm" data-product-id="{{ product.id }}">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-category">{{ product.category }}</span>
+                <span class="badge bg-level-{{ product.level|lower }}">{{ product.level }}</span>
+              </div>
+              <h6 class="card-title fw-semibold">{{ product.title }}</h6>
+              <p class="card-text text-muted small flex-grow-1">{{ product.description[:120] }}...</p>
+              {% if product.instructor %}
+              <p class="small text-muted mb-2"><i class="bi bi-person me-1"></i>{{ product.instructor }}</p>
+              {% endif %}
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="h6 text-primary fw-bold mb-0">${{ "%.2f"|format(product.price) }}</span>
+                <a href="{{ url_for('main.course_detail', product_id=product.id) }}"
+                   class="btn btn-sm btn-outline-primary course-cta"
+                   data-product-id="{{ product.id }}">Details</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Track category filter clicks
+document.querySelectorAll('select[name="category"]').forEach(el => {
+  el.addEventListener('change', function() {
+    if (window.SmartReco && this.value) {
+      window.SmartReco.track('category_click', null, { category: this.value });
+    }
+  });
+});
+</script>
+{% endblock %}

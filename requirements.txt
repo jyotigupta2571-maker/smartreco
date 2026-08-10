@@ -1,0 +1,18 @@
+flask==3.0.3
+flask-sqlalchemy==3.1.1
+flask-login==0.6.3
+werkzeug==3.0.3
+python-dotenv==1.0.1
+
+# AI / Agent
+openai>=1.35.0
+langgraph>=0.2.0
+
+# Vector store
+chromadb>=0.5.0
+
+# Scheduler
+apscheduler==3.10.4
+
+# Production WSGI server
+gunicorn==22.0.0

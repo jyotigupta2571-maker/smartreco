@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Products — Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-grid3x3-gap-fill me-2"></i>Product Catalog</h2>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+      <a href="{{ url_for('admin.new_product') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Add Product
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Level</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td class="text-muted small">{{ p.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ p.title }}</div>
+              {% if p.instructor %}
+              <small class="text-muted">{{ p.instructor }}</small>
+              {% endif %}
+            </td>
+            <td><span class="badge bg-category">{{ p.category }}</span></td>
+            <td><span class="badge bg-level-{{ p.level|lower }}">{{ p.level }}</span></td>
+            <td class="fw-bold text-primary">${{ "%.2f"|format(p.price) }}</td>
+            <td>
+              {% if p.is_active %}
+              <span class="badge bg-success">Active</span>
+              {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ p.created_at.strftime('%b %d, %Y') }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('main.course_detail', product_id=p.id) }}"
+                   class="btn btn-xs btn-outline-secondary" target="_blank">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{{ url_for('admin.edit_product', product_id=p.id) }}"
+                   class="btn btn-xs btn-outline-primary">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_product_route', product_id=p.id) }}"
+                      onsubmit="return confirm('Delete this product?')" style="display:inline">
+                  <button type="submit" class="btn btn-xs btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

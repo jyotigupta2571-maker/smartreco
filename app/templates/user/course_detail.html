@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — SmartReco{% endblock %}
+
+{% block content %}
+<div class="container py-5" data-product-id="{{ product.id }}" data-track-view="true">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.courses') }}">Courses</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('main.courses', category=product.category) }}">{{ product.category }}</a></li>
+          <li class="breadcrumb-item active">{{ product.title }}</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex gap-2 mb-3">
+        <span class="badge bg-category px-3 py-2">{{ product.category }}</span>
+        <span class="badge bg-level-{{ product.level|lower }} px-3 py-2">{{ product.level }}</span>
+      </div>
+
+      <h1 class="fw-bold mb-3">{{ product.title }}</h1>
+      <p class="lead text-muted mb-4">{{ product.description }}</p>
+
+      {% if product.tags %}
+      <div class="mb-4">
+        {% for tag in product.tags.split(',') %}
+        <span class="badge bg-light text-dark border me-1">{{ tag.strip() }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if product.instructor %}
+      <div class="d-flex align-items-center gap-2 mb-4 p-3 bg-light rounded-3">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+             style="width:48px;height:48px;font-size:1.2rem">
+          {{ product.instructor[0] }}
+        </div>
+        <div>
+          <div class="fw-semibold">{{ product.instructor }}</div>
+          <div class="text-muted small">Course Instructor</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card bg-light border-0 mb-4">
+        <div class="card-body">
+          <h5 class="fw-semibold mb-3">What you'll learn</h5>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Industry-relevant, project-based curriculum</li>
+            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Taught by expert practitioners</li>
+            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Lifetime access to all materials</li>
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Certificate of completion</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar / Purchase card -->
+    <div class="col-lg-4">
+      <div class="card shadow sticky-top" style="top:80px">
+        <div class="card-body p-4">
+          <div class="display-6 fw-bold text-primary mb-3">${{ "%.2f"|format(product.price) }}</div>
+          {% if current_user.is_authenticated %}
+          <button class="btn btn-primary btn-lg w-100 mb-3" id="enrollBtn"
+                  data-product-id="{{ product.id }}">
+            <i class="bi bi-rocket-takeoff me-2"></i>Enroll Now
+          </button>
+          {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg w-100 mb-3">
+            <i class="bi bi-rocket-takeoff me-2"></i>Sign Up to Enroll
+          </a>
+          {% endif %}
+          <div class="text-center text-muted small mb-3">30-day money-back guarantee</div>
+          <hr/>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Level: {{ product.level }}</li>
+            <li class="mb-2"><i class="bi bi-tag-fill me-2 text-primary"></i>Category: {{ product.category }}</li>
+            {% if product.instructor %}
+            <li class="mb-2"><i class="bi bi-person-fill me-2 text-primary"></i>Instructor: {{ product.instructor }}</li>
+            {% endif %}
+            <li><i class="bi bi-trophy-fill me-2 text-primary"></i>Certificate Included</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Courses -->
+  {% if related %}
+  <div class="mt-5">
+    <h3 class="fw-bold mb-4">More in {{ product.category }}</h3>
+    <div class="row g-4">
+      {% for r in related %}
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 course-card shadow-sm" data-product-id="{{ r.id }}">
+          <div class="card-body">
+            <h6 class="fw-semibold">{{ r.title }}</h6>
+            <p class="text-muted small">{{ r.description[:90] }}...</p>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="text-primary fw-bold">${{ "%.2f"|format(r.price) }}</span>
+              <a href="{{ url_for('main.course_detail', product_id=r.id) }}"
+                 class="btn btn-sm btn-outline-primary course-cta"
+                 data-product-id="{{ r.id }}">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Track time spent on this course page
+if (window.SmartReco) {
+  const startTime = Date.now();
+  const productId = {{ product.id }};
+  window.addEventListener('beforeunload', function() {
+    const duration = Math.round((Date.now() - startTime) / 1000);
+    if (duration > 5) {
+      window.SmartReco.track('time_spent', productId, { duration_seconds: duration });
+    }
+  });
+}
+
+// Track enroll button click
+const enrollBtn = document.getElementById('enrollBtn');
+if (enrollBtn) {
+  enrollBtn.addEventListener('click', function() {
+    if (window.SmartReco) {
+      window.SmartReco.track('add_to_cart', {{ product.id }}, {});
+    }
+    this.innerHTML = '<i class="bi bi-check-circle me-2"></i>Added to Cart!';
+    this.classList.replace('btn-primary', 'btn-success');
+    setTimeout(() => {
+      this.innerHTML = '<i class="bi bi-rocket-takeoff me-2"></i>Enroll Now';
+      this.classList.replace('btn-success', 'btn-primary');
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}

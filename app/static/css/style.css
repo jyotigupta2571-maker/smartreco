@@ -1,0 +1,296 @@
+/* ─── SmartReco — Global Styles ────────────────────────────────────────────── */
+
+/* ── CSS Custom Properties ── */
+:root {
+  --sr-primary:       #3b5bdb;
+  --sr-primary-dark:  #2f4ac0;
+  --sr-primary-light: #e8ecff;
+  --sr-accent:        #fd7e14;
+  --sr-success:       #2f9e44;
+  --sr-warning:       #f59f00;
+  --sr-border:        #dee2e6;
+  --sr-surface:       #f8f9fa;
+  --sr-text:          #212529;
+  --sr-muted:         #6c757d;
+  --sr-radius:        0.5rem;
+  --sr-radius-lg:     0.875rem;
+}
+
+/* ── Reset / Base ── */
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  color: var(--sr-text);
+  background: #ffffff;
+  line-height: 1.6;
+}
+
+/* ── Navbar ── */
+.bg-primary-custom {
+  background: var(--sr-primary) !important;
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.navbar-dark .nav-link {
+  color: rgba(255,255,255,0.85) !important;
+  font-weight: 500;
+  transition: color .15s;
+}
+
+.navbar-dark .nav-link:hover,
+.navbar-dark .nav-link.active {
+  color: #ffffff !important;
+}
+
+/* ── Hero Section ── */
+.hero-section {
+  background: linear-gradient(135deg, var(--sr-primary-light) 0%, #ffffff 60%);
+  border-bottom: 1px solid var(--sr-border);
+}
+
+.hero-section .display-4 {
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.text-accent {
+  color: var(--sr-primary);
+}
+
+.hero-visual {
+  border: 1px solid var(--sr-border);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ── How it works: Step Icons ── */
+.step-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sr-primary-light);
+  color: var(--sr-primary);
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* ── Course Cards ── */
+.course-card {
+  border: 1px solid var(--sr-border);
+  border-radius: var(--sr-radius-lg);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  cursor: pointer;
+}
+
+.course-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(59, 91, 219, 0.12) !important;
+  border-color: var(--sr-primary);
+}
+
+/* ── Category Badges ── */
+.badge.bg-category {
+  background: var(--sr-primary-light) !important;
+  color: var(--sr-primary) !important;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+.badge.bg-level-beginner {
+  background: #d3f9d8 !important;
+  color: var(--sr-success) !important;
+}
+
+.badge.bg-level-intermediate {
+  background: #fff3bf !important;
+  color: #886d00 !important;
+}
+
+.badge.bg-level-advanced {
+  background: #ffe8cc !important;
+  color: #c05200 !important;
+}
+
+/* ── Category Pills (index page) ── */
+.category-pill {
+  border-radius: 2rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+
+.category-pill:hover {
+  background: var(--sr-primary) !important;
+  color: #fff !important;
+  border-color: var(--sr-primary) !important;
+}
+
+/* ── Stat Cards (dashboard & admin) ── */
+.stat-card {
+  border-radius: var(--sr-radius-lg) !important;
+  transition: box-shadow .15s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
+}
+
+.stat-icon {
+  font-size: 2rem;
+}
+
+/* ── bg-primary-light utility ── */
+.bg-primary-light {
+  background-color: var(--sr-primary-light) !important;
+}
+
+/* ── Recommendation Card ── */
+.reco-card {
+  border: 2px solid var(--sr-primary);
+  border-radius: var(--sr-radius-lg);
+}
+
+.reco-icon-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sr-primary);
+  color: #fff;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reco-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sr-primary-light);
+  color: var(--sr-primary);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reco-narrative {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--sr-text);
+}
+
+.reco-narrative-sm {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--sr-text);
+}
+
+.reco-product-card {
+  border-radius: var(--sr-radius) !important;
+  transition: box-shadow .15s, transform .15s;
+}
+
+.reco-product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(59, 91, 219, 0.1) !important;
+}
+
+/* ── Event Badge (activity feed) ── */
+.event-badge {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ── Tiny buttons ── */
+.btn-xs {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 0.3rem;
+  line-height: 1.4;
+}
+
+/* ── Primary Button ── */
+.btn-primary {
+  background-color: var(--sr-primary) !important;
+  border-color: var(--sr-primary) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--sr-primary-dark) !important;
+  border-color: var(--sr-primary-dark) !important;
+}
+
+.btn-outline-primary {
+  color: var(--sr-primary) !important;
+  border-color: var(--sr-primary) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--sr-primary) !important;
+  color: #fff !important;
+}
+
+/* ── bg-primary utility override ── */
+.bg-primary {
+  background-color: var(--sr-primary) !important;
+}
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ── Flash alerts ── */
+.alert {
+  border-radius: var(--sr-radius);
+}
+
+/* ── Forms ── */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sr-primary);
+  box-shadow: 0 0 0 0.2rem rgba(59, 91, 219, 0.15);
+}
+
+/* ── Admin table ── */
+.table thead th {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sr-muted);
+  font-weight: 600;
+  background: #f8f9fa;
+}
+
+/* ── Sticky card (course detail) ── */
+.sticky-top {
+  top: 80px !important;
+}
+
+/* ── Progress bar colors ── */
+.progress-bar.bg-warning {
+  background-color: var(--sr-warning) !important;
+}
+
+/* ── Responsive: hide overflow on very small screens ── */
+@media (max-width: 576px) {
+  .hero-section .display-4 {
+    font-size: 2rem;
+  }
+
+  .reco-narrative {
+    font-size: 0.95rem;
+  }
+}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}My Recommendations — SmartReco{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="reco-icon-lg">
+          <i class="bi bi-stars"></i>
+        </div>
+        <div>
+          <h2 class="fw-bold mb-0">Your AI Recommendations</h2>
+          <p class="text-muted mb-0">Personalized just for {{ current_user.name }}</p>
+        </div>
+      </div>
+
+      {% if event_count < 5 %}
+      <!-- Not enough activity yet -->
+      <div class="card border-warning mb-4">
+        <div class="card-body p-4 text-center">
+          <i class="bi bi-hourglass-split display-4 text-warning mb-3"></i>
+          <h4 class="fw-semibold">Building your profile...</h4>
+          <p class="text-muted">
+            Browse a few more courses and SmartReco will generate personalized recommendations tailored to your interests.
+            You've triggered {{ event_count }} of 5 needed signals.
+          </p>
+          <div class="progress mb-3" style="height:8px">
+            <div class="progress-bar bg-warning" style="width:{{ (event_count/5*100)|int }}%"></div>
+          </div>
+          <a href="{{ url_for('main.courses') }}" class="btn btn-primary">
+            <i class="bi bi-grid-3x3-gap me-2"></i>Browse Courses
+          </a>
+        </div>
+      </div>
+      {% elif not rec %}
+      <!-- Enough activity but no rec yet -->
+      <div class="card mb-4">
+        <div class="card-body p-4 text-center">
+          <i class="bi bi-cpu-fill display-4 text-primary mb-3"></i>
+          <h4 class="fw-semibold">Generating your recommendations...</h4>
+          <p class="text-muted">Our AI is analyzing your activity. Click refresh to get your personalized picks.</p>
+          <button class="btn btn-primary" id="refreshBtn" onclick="refreshReco()">
+            <i class="bi bi-arrow-repeat me-2"></i>Generate Now
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <!-- Show recommendation -->
+      <div class="card reco-card mb-4 shadow">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-start gap-3 mb-4">
+            <div class="reco-icon mt-1">
+              <i class="bi bi-stars"></i>
+            </div>
+            <div>
+              <div class="small text-muted mb-1">
+                <i class="bi bi-clock me-1"></i>
+                Generated {{ rec.created_at.strftime('%b %d, %Y at %H:%M UTC') }}
+                {% if rec.model_used %}· via {{ rec.model_used }}{% endif %}
+              </div>
+              <p class="reco-narrative mb-0">{{ rec.narrative }}</p>
+            </div>
+          </div>
+
+          {% if rec.products %}
+          <h5 class="fw-semibold mb-3 border-top pt-4">
+            <i class="bi bi-bookmark-star me-2 text-warning"></i>Recommended Courses
+          </h5>
+          <div class="row g-3">
+            {% for p in rec.products %}
+            <div class="col-md-6">
+              <div class="card h-100 reco-product-card border-0 bg-light"
+                   data-product-id="{{ p.id }}">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="badge bg-category small">{{ p.category }}</span>
+                    <span class="badge bg-level-{{ p.level|lower }} small">{{ p.level }}</span>
+                  </div>
+                  <h6 class="fw-semibold mt-2">{{ p.title }}</h6>
+                  <p class="text-muted small">{{ p.description[:100] }}...</p>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-primary fw-bold">${{ "%.2f"|format(p.price) }}</span>
+                    <a href="{{ url_for('main.course_detail', product_id=p.id) }}"
+                       class="btn btn-sm btn-primary course-cta"
+                       data-product-id="{{ p.id }}">Enroll Now</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-transparent text-end py-3 px-4">
+          <button class="btn btn-sm btn-outline-primary" id="refreshBtn" onclick="refreshReco()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Recommendations
+          </button>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Activity hint -->
+      <div class="card bg-light border-0">
+        <div class="card-body p-3">
+          <p class="mb-0 text-muted small">
+            <i class="bi bi-info-circle me-1"></i>
+            Recommendations update automatically as you browse more courses.
+            The more you explore, the more personalized they become.
+            Activity tracked: <strong>{{ event_count }} events</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function refreshReco() {
+  const btn = document.getElementById('refreshBtn');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Analyzing your activity...';
+  try {
+    const res = await fetch('/api/recommendations/refresh', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': ''},
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      window.location.reload();
+    } else if (data.status === 'not_enough_activity') {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Generate Now';
+      alert(data.message);
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Retry';
+  }
+}
+</script>
+{% endblock %}

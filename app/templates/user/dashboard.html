@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SmartReco{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="fw-bold mb-4">
+    <i class="bi bi-speedometer2 me-2"></i>Welcome back, {{ current_user.name }}!
+  </h2>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="card stat-card border-0 shadow-sm text-center p-4">
+        <div class="stat-icon text-primary mb-2"><i class="bi bi-activity"></i></div>
+        <div class="display-6 fw-bold">{{ event_count }}</div>
+        <div class="text-muted">Tracked Interactions</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card border-0 shadow-sm text-center p-4">
+        <div class="stat-icon text-warning mb-2"><i class="bi bi-stars"></i></div>
+        <div class="display-6 fw-bold">{{ "Yes" if rec else "Soon" }}</div>
+        <div class="text-muted">AI Recommendations Active</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card border-0 shadow-sm text-center p-4">
+        <div class="stat-icon text-success mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="display-6 fw-bold">{{ rec.products|length if rec else 0 }}</div>
+        <div class="text-muted">Courses Recommended</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Latest Recommendation -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+          <span><i class="bi bi-stars me-2 text-warning"></i>Latest AI Recommendation</span>
+          <a href="{{ url_for('main.recommendations') }}" class="btn btn-sm btn-outline-warning">
+            See Full View <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        <div class="card-body">
+          {% if rec %}
+          <p class="text-muted small mb-1">{{ rec.created_at.strftime('%b %d, %Y') }}</p>
+          <p class="reco-narrative-sm">{{ rec.narrative }}</p>
+          {% if rec.products %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for p in rec.products[:3] %}
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <div>
+                <div class="fw-semibold small">{{ p.title }}</div>
+                <small class="text-muted">{{ p.category }}</small>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-primary fw-bold small">${{ "%.2f"|format(p.price) }}</span>
+                <a href="{{ url_for('main.course_detail', product_id=p.id) }}"
+                   class="btn btn-xs btn-outline-primary course-cta"
+                   data-product-id="{{ p.id }}">View</a>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-hourglass-split text-muted" style="font-size:2rem"></i>
+            <p class="text-muted mt-2 small">Browse more courses to unlock recommendations</p>
+            <a href="{{ url_for('main.courses') }}" class="btn btn-sm btn-primary">Explore Courses</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">
+          <i class="bi bi-activity me-2 text-success"></i>Recent Activity
+        </div>
+        <div class="card-body p-0">
+          {% if recent_events %}
+          <ul class="list-group list-group-flush">
+            {% for event in recent_events %}
+            <li class="list-group-item small">
+              <div class="d-flex align-items-start gap-2">
+                <span class="event-badge event-{{ event.event_type.replace('_','-') }} mt-1">
+                  {% if event.event_type == 'product_view' %}👁
+                  {% elif event.event_type == 'search' %}🔍
+                  {% elif event.event_type == 'category_click' %}🏷
+                  {% elif event.event_type == 'time_spent' %}⏱
+                  {% elif event.event_type == 'add_to_cart' %}🛒
+                  {% else %}📍{% endif %}
+                </span>
+                <div>
+                  <div class="fw-semibold">{{ event.event_type.replace('_', ' ').title() }}</div>
+                  {% if event.product %}
+                  <div class="text-muted">{{ event.product.title[:40] }}...</div>
+                  {% endif %}
+                  <div class="text-muted" style="font-size:0.75rem">
+                    {{ event.created_at.strftime('%b %d, %H:%M') }}
+                  </div>
+                </div>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="text-center py-4">
+            <p class="text-muted small">No activity yet. Start browsing!</p>
+            <a href="{{ url_for('main.courses') }}" class="btn btn-sm btn-outline-primary">Browse Courses</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

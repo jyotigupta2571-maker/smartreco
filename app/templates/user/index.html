@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}SmartReco — Discover Courses Built for You{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section py-5">
+  <div class="container py-4">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="badge bg-warning text-dark mb-3 px-3 py-2">
+          <i class="bi bi-stars me-1"></i>AI-Powered Recommendations
+        </span>
+        <h1 class="display-4 fw-bold mb-3">
+          Learn what <span class="text-accent">you</span> need, <br/>exactly when you need it.
+        </h1>
+        <p class="lead text-muted mb-4">
+          SmartReco watches your browsing behavior and uses AI to surface the most relevant courses — with personalized, compelling reasons why they're perfect for <em>your</em> journey.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-rocket-takeoff me-2"></i>Get Started Free
+          </a>
+          <a href="{{ url_for('main.courses') }}" class="btn btn-outline-secondary btn-lg px-4">
+            Browse Courses
+          </a>
+          {% else %}
+          <a href="{{ url_for('main.recommendations') }}" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-lightbulb me-2"></i>See My Recommendations
+          </a>
+          <a href="{{ url_for('main.courses') }}" class="btn btn-outline-secondary btn-lg px-4">
+            Explore Courses
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 mt-4 mt-lg-0 text-center">
+        <div class="hero-visual p-4 rounded-4 bg-white shadow">
+          <div class="mb-3">
+            <i class="bi bi-graph-up-arrow text-primary" style="font-size:3rem"></i>
+          </div>
+          <div class="d-flex align-items-start gap-2 mb-3 p-3 bg-light rounded-3 text-start">
+            <i class="bi bi-activity text-success mt-1"></i>
+            <div>
+              <small class="text-muted d-block">Behavior tracked</small>
+              <strong class="small">Viewed "Agentic AI" 3x · Searched "LangGraph"</strong>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-2 p-3 bg-primary-light rounded-3 text-start">
+            <i class="bi bi-stars text-warning mt-1"></i>
+            <div>
+              <small class="text-muted d-block">AI recommendation</small>
+              <strong class="small">"Based on your deep interest in autonomous agents..."</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-5">How SmartReco Works</h2>
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        <div class="step-icon mb-3"><i class="bi bi-cursor-fill"></i></div>
+        <h5 class="fw-semibold">1. You Browse</h5>
+        <p class="text-muted small">Explore courses naturally. We quietly track meaningful signals — views, searches, time spent.</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="step-icon mb-3"><i class="bi bi-cpu-fill"></i></div>
+        <h5 class="fw-semibold">2. AI Analyzes</h5>
+        <p class="text-muted small">A LangGraph agent reasons over your activity, building a rich interest profile.</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="step-icon mb-3"><i class="bi bi-search-heart"></i></div>
+        <h5 class="fw-semibold">3. RAG Retrieves</h5>
+        <p class="text-muted small">Semantic search over our course catalog finds the most relevant matches for your exact interests.</p>
+      </div>
+      <div class="col-md-3 text-center">
+        <div class="step-icon mb-3"><i class="bi bi-envelope-heart-fill"></i></div>
+        <h5 class="fw-semibold">4. You're Convinced</h5>
+        <p class="text-muted small">A personalized narrative explains exactly why these courses fit your learning journey.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Courses -->
+{% if featured %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0">Featured Courses</h2>
+      <a href="{{ url_for('main.courses') }}" class="btn btn-outline-primary btn-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for product in featured %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 course-card shadow-sm" data-product-id="{{ product.id }}">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="badge bg-category">{{ product.category }}</span>
+              <span class="badge bg-level-{{ product.level|lower }}">{{ product.level }}</span>
+            </div>
+            <h5 class="card-title fw-semibold">{{ product.title }}</h5>
+            <p class="card-text text-muted small flex-grow-1">{{ product.description[:130] }}...</p>
+            {% if product.instructor %}
+            <p class="small text-muted mb-2"><i class="bi bi-person me-1"></i>{{ product.instructor }}</p>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <span class="h5 text-primary fw-bold mb-0">${{ "%.2f"|format(product.price) }}</span>
+              <a href="{{ url_for('main.course_detail', product_id=product.id) }}"
+                 class="btn btn-sm btn-primary course-cta"
+                 data-product-id="{{ product.id }}">View Course</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Categories -->
+{% if categories %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="fw-bold text-center mb-4">Browse by Category</h2>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% for cat in categories %}
+      <a href="{{ url_for('main.courses', category=cat) }}"
+         class="btn btn-outline-primary category-pill"
+         data-category="{{ cat }}">
+        {{ cat }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+{% if not current_user.is_authenticated %}
+<section class="py-5 bg-primary text-white text-center">
+  <div class="container">
+    <h2 class="fw-bold mb-3">Ready to learn smarter?</h2>
+    <p class="lead mb-4">Sign up and let AI surface your perfect learning path.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
+      <i class="bi bi-rocket-takeoff me-2"></i>Start for Free
+    </a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
